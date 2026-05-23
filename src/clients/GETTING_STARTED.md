@@ -14,25 +14,17 @@ For deployment instructions (Railway + n8n) see
 npm install
 ```
 
-2. (Optional) Create a `.env` file in the root directory with your
-   Intuit Developer app identity. These are used as the
-   `consumerKey` / `consumerSecret` parameters on the `node-quickbooks`
-   constructor; they are not used to acquire tokens (the caller does
-   that out of band).
-
-```env
-PORT=3000
-QBO_CLIENT_ID=your_intuit_app_client_id
-QBO_CLIENT_SECRET=your_intuit_app_client_secret
-```
-
-3. Build + start:
+2. Build + start:
 
 ```bash
 npm run build
 npm start
 ```
 
-4. Each MCP caller's first tool call must be `qbo_connect` with their
+   The server listens on `PORT` (default `3000`). No other configuration
+   is needed — QBO credentials come from each caller's bearer token, not
+   from the environment.
+
+3. Each MCP caller's first tool call must be `qbo_connect` with their
    own `accessToken` and `realmId`. From then on every QuickBooks tool
    in that session uses those credentials.

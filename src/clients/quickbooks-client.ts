@@ -1,19 +1,9 @@
-import dotenv from "dotenv";
 import QuickBooks from "node-quickbooks";
-import path from "path";
-import { fileURLToPath } from "url";
 import {
   getCurrentQboCreds,
   sessionContext,
   type SessionContext,
 } from "../server/session-context.js";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-// Resolve .env relative to the installed module (../../.env from dist/clients/).
-// Required when the MCP server is spawned by a host whose working directory
-// is not the project root.
-dotenv.config({ path: path.join(__dirname, "..", "..", ".env") });
 
 interface RequestHolder {
   instance?: QuickBooks;
@@ -44,14 +34,13 @@ class QuickbooksClient {
     }
     if (holder.instance) return holder.instance;
 
-    // App identity for the node-quickbooks constructor. Not used for token
-    // acquisition — the connector hub already produced a valid QBO token.
-    const appClientId = process.env.QBO_CLIENT_ID ?? "";
-    const appClientSecret = process.env.QBO_CLIENT_SECRET ?? "";
-
+    // node-quickbooks requires consumerKey/consumerSecret positional args but
+    // uses them only for OAuth1 signing and the token refresh/revoke endpoints.
+    // We're OAuth2 bearer-only and the connector hub handles refresh, so empty
+    // strings are correct.
     holder.instance = new QuickBooks(
-      appClientId,
-      appClientSecret,
+      "",
+      "",
       creds.accessToken,
       false, // no OAuth 1.0 token secret
       creds.realmId,

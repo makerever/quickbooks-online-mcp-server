@@ -25,7 +25,6 @@
     },
     "dependencies": {
         "@modelcontextprotocol/sdk": "^1.6.0",
-        "dotenv": "^16.4.7",
         "express": "^5.2.1",
         "node-quickbooks": "^2.0.43",
         "zod": "^3.24.2"

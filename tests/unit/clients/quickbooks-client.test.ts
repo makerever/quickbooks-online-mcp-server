@@ -24,8 +24,6 @@ const inRequest = <T>(
 describe('quickbooksClient (per-request, creds from ALS)', () => {
   beforeEach(() => {
     QuickBooksCtor.mockClear();
-    delete process.env.QBO_CLIENT_ID;
-    delete process.env.QBO_CLIENT_SECRET;
   });
 
   it('throws when called outside any MCP session context', async () => {
@@ -35,8 +33,6 @@ describe('quickbooksClient (per-request, creds from ALS)', () => {
   });
 
   it('builds a node-quickbooks instance from the request creds', async () => {
-    process.env.QBO_CLIENT_ID = 'app-id';
-    process.env.QBO_CLIENT_SECRET = 'app-secret';
     await inRequest(
       's-1',
       { accessToken: 'tok-A', realmId: 'realm-A', environment: 'production' },
@@ -46,8 +42,8 @@ describe('quickbooksClient (per-request, creds from ALS)', () => {
     );
     expect(QuickBooksCtor).toHaveBeenCalledTimes(1);
     const args = QuickBooksCtor.mock.calls[0];
-    expect(args[0]).toBe('app-id');
-    expect(args[1]).toBe('app-secret');
+    expect(args[0]).toBe('');
+    expect(args[1]).toBe('');
     expect(args[2]).toBe('tok-A');
     expect(args[3]).toBe(false);
     expect(args[4]).toBe('realm-A');
@@ -65,18 +61,6 @@ describe('quickbooksClient (per-request, creds from ALS)', () => {
       },
     );
     expect(QuickBooksCtor.mock.calls[0][5]).toBe(true);
-  });
-
-  it('uses empty-string app identity when env vars are unset', async () => {
-    await inRequest(
-      's-1',
-      { accessToken: 'tok', realmId: 'realm', environment: 'production' },
-      async () => {
-        await quickbooksClient.authenticate();
-      },
-    );
-    expect(QuickBooksCtor.mock.calls[0][0]).toBe('');
-    expect(QuickBooksCtor.mock.calls[0][1]).toBe('');
   });
 
   it('reuses the same instance for the same in-flight request', async () => {

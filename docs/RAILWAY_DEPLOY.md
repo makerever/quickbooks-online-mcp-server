@@ -80,14 +80,10 @@ a Bearer Auth credential. In your own service: stick it on the
 1. **New Project → Deploy from GitHub** → pick this repo. Railway uses
    the [`Dockerfile`](../Dockerfile) and [`railway.json`](../railway.json).
 
-2. **Variables** under *Settings → Variables*:
-
-   | Variable | Required | Value |
-   | --- | --- | --- |
-   | `QBO_CLIENT_ID` | optional | Intuit Developer app client id (passed through to `node-quickbooks` as identity). |
-   | `QBO_CLIENT_SECRET` | optional | Same — `consumerSecret`. |
-
-   `PORT` is set by Railway automatically — don't override.
+2. **Variables** under *Settings → Variables*: none required. `PORT` is
+   set by Railway automatically — don't override. QBO credentials travel
+   on the bearer token per request, so the server holds no Intuit app
+   identity.
 
 3. **Generate a public domain** under *Settings → Networking → Generate Domain*.
 
