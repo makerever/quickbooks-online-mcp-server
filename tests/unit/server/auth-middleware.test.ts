@@ -91,9 +91,19 @@ describe('authMiddleware', () => {
     expect(res.body.message).toMatch(/realmId segment/);
   });
 
+  it('rejects a non-numeric realmId', () => {
+    const req: any = { headers: { authorization: 'Bearer tok|realm-1' } };
+    const res = buildRes();
+    const next = jest.fn();
+    authMiddleware(req, res, next);
+    expect(res.statusCode).toBe(401);
+    expect(res.body.message).toMatch(/realmId must be numeric/);
+    expect(next).not.toHaveBeenCalled();
+  });
+
   it('rejects an invalid environment value', () => {
     const req: any = {
-      headers: { authorization: 'Bearer tok|realm|staging' },
+      headers: { authorization: 'Bearer tok|123|staging' },
     };
     const res = buildRes();
     const next = jest.fn();
@@ -103,21 +113,21 @@ describe('authMiddleware', () => {
   });
 
   it('accepts a 2-part bearer and defaults environment to production', () => {
-    const req: any = { headers: { authorization: 'Bearer tok|realm' } };
+    const req: any = { headers: { authorization: 'Bearer tok|123' } };
     const res = buildRes();
     const next = jest.fn();
     authMiddleware(req, res, next);
     expect(next).toHaveBeenCalledTimes(1);
     expect(req.qboCreds).toEqual({
       accessToken: 'tok',
-      realmId: 'realm',
+      realmId: '123',
       environment: 'production',
     });
   });
 
   it('accepts a 3-part bearer with sandbox env', () => {
     const req: any = {
-      headers: { authorization: 'Bearer tok|realm|sandbox' },
+      headers: { authorization: 'Bearer tok|123|sandbox' },
     };
     const res = buildRes();
     const next = jest.fn();
@@ -125,14 +135,14 @@ describe('authMiddleware', () => {
     expect(next).toHaveBeenCalledTimes(1);
     expect(req.qboCreds).toEqual({
       accessToken: 'tok',
-      realmId: 'realm',
+      realmId: '123',
       environment: 'sandbox',
     });
   });
 
   it('accepts a 3-part bearer with explicit production env', () => {
     const req: any = {
-      headers: { authorization: 'Bearer tok|realm|production' },
+      headers: { authorization: 'Bearer tok|123|production' },
     };
     const res = buildRes();
     const next = jest.fn();
@@ -143,7 +153,7 @@ describe('authMiddleware', () => {
 
   it('treats an explicitly empty environment segment as production default', () => {
     const req: any = {
-      headers: { authorization: 'Bearer tok|realm|' },
+      headers: { authorization: 'Bearer tok|123|' },
     };
     const res = buildRes();
     const next = jest.fn();
@@ -154,7 +164,7 @@ describe('authMiddleware', () => {
 
   it('trims whitespace around each segment', () => {
     const req: any = {
-      headers: { authorization: 'Bearer   tok  |  realm  |  sandbox  ' },
+      headers: { authorization: 'Bearer   tok  |  123  |  sandbox  ' },
     };
     const res = buildRes();
     const next = jest.fn();
@@ -162,7 +172,7 @@ describe('authMiddleware', () => {
     expect(next).toHaveBeenCalledTimes(1);
     expect(req.qboCreds).toEqual({
       accessToken: 'tok',
-      realmId: 'realm',
+      realmId: '123',
       environment: 'sandbox',
     });
   });

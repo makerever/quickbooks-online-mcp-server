@@ -4,7 +4,7 @@ import type { AddressInfo } from 'net';
 import { createApp, startHttpServer } from '../../../src/server/http-server';
 
 const acceptHeader = 'application/json, text/event-stream';
-const bearer = 'Bearer test-token|test-realm|sandbox';
+const bearer = 'Bearer test-token|1234567890|sandbox';
 
 const initializeBody = (id: number) => ({
   jsonrpc: '2.0',

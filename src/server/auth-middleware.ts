@@ -48,6 +48,12 @@ function parseBearer(headerValue: string): QboCreds | { error: string } {
   const [accessToken, realmId, env] = parts;
   if (!accessToken) return { error: "accessToken segment is empty." };
   if (!realmId) return { error: "realmId segment is empty." };
+  // QBO realm IDs are numeric. Enforcing the format keeps a caller-supplied
+  // realmId from being interpolated into the QBO request path as anything but
+  // an id (no path segments, no header-breaking characters).
+  if (!/^\d+$/.test(realmId)) {
+    return { error: "realmId must be numeric." };
+  }
 
   let environment: "sandbox" | "production" = "production";
   if (env !== undefined && env !== "") {
