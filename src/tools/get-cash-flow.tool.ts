@@ -13,7 +13,7 @@ const toolSchema = z.object({
 const toolHandler = async ({ params }: any) => {
   const response = await getQuickbooksCashFlow(params);
   if (response.isError) return { content: [{ type: "text" as const, text: `Error: ${response.error}` }] };
-  return { content: [{ type: "text" as const, text: `Cash Flow Statement:` }, { type: "text" as const, text: JSON.stringify(response.result, null, 2) }] };
+  return { content: [{ type: "text" as const, text: JSON.stringify(response.result, null, 2) }] };
 };
 
 export const GetCashFlowTool: ToolDefinition<typeof toolSchema> = { name: toolName, description: toolDescription, schema: toolSchema, handler: toolHandler };
